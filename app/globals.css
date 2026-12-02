@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/* Theme tokens. Change colors here only. */
+:root {
+  --canvas: #f6f8f7;
+  --surface: #ffffff;
+  --surface-sunk: #edf1ee;
+  --line: #e4e8e5;
+  --line-strong: #d6dcd8;
+
+  --heading: #1b3a2b;
+  --body: #495450;
+  --muted: #6e7b74;
+  --on-fill: #ffffff;
+
+  --green: #2fbf71;
+  --green-deep: #1b8a4e;
+  --green-soft: #eaf9f0;
+  --green-soft-line: #cfebda;
+
+  --yellow: #ffc145;
+  --yellow-deep: #d99a1f;
+  --yellow-soft: #fff6e3;
+  --yellow-soft-line: #f0ddae;
+  --yellow-ink: #3d2b14;
+
+  --red: #ff4d6d;
+  --red-soft: #ffeef1;
+  --blue: #63d3f2;
+  --blue-soft: #eaf7fc;
+  --blue-soft-line: #bee6f5;
+
+  /* Chart series. Validated for colour-blind separation in this order:
+     carbs, fat, protein. Do not swap for the brand tints above. */
+  --chart-carbs: #d99a1f;
+  --chart-fat: #4a7fd6;
+  --chart-protein: #1b8a4e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #111716;
+    --surface: #1a2220;
+    --surface-sunk: #2e3936;
+    --line: #2e3936;
+    --line-strong: #3c4844;
+
+    --heading: #f2f5f3;
+    --body: #b9c4bf;
+    --muted: #8b9a94;
+    --on-fill: #0c1310;
+
+    --green: #38d07e;
+    --green-deep: #1c6e44;
+    --green-soft: #14291f;
+    --green-soft-line: #2e4a3c;
+
+    --yellow: #ffce5e;
+    --yellow-deep: #b27c1c;
+    --yellow-soft: #3a3115;
+    --yellow-soft-line: #6b5a2a;
+    --yellow-ink: #241c05;
+
+    --red: #ff6b87;
+    --red-soft: #33161c;
+    --blue-soft: #14262c;
+    --blue-soft-line: #24444f;
+
+    --chart-carbs: #bf8412;
+    --chart-fat: #4a7fd6;
+    --chart-protein: #1f9a58;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunk: var(--surface-sunk);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-heading: var(--heading);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-on-fill: var(--on-fill);
+  --color-green: var(--green);
+  --color-green-deep: var(--green-deep);
+  --color-green-soft: var(--green-soft);
+  --color-green-soft-line: var(--green-soft-line);
+  --color-yellow: var(--yellow);
+  --color-yellow-deep: var(--yellow-deep);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-yellow-soft-line: var(--yellow-soft-line);
+  --color-yellow-ink: var(--yellow-ink);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-soft-line: var(--blue-soft-line);
+  --color-chart-carbs: var(--chart-carbs);
+  --color-chart-fat: var(--chart-fat);
+  --color-chart-protein: var(--chart-protein);
+
+  --font-sans: var(--font-nunito), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Card with a flat "slab" under it. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--line);
+}
+
+/* Button that presses down into its slab. */
+.squish {
+  box-shadow: 0 4px 0 var(--slab, var(--green-deep));
+  transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .squish {
+    transition: none;
+  }
+}
+.squish:hover {
+  filter: brightness(1.04);
+}
+.squish:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--slab, var(--green-deep));
+}
