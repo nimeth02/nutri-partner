@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { InstallApp } from "@/components/pwa";
 
 // Dummy numbers for the preview card.
 const goal = 2100;
@@ -108,6 +109,8 @@ export default function HomePage() {
               See how it works
             </a>
           </div>
+
+          <InstallApp />
         </div>
 
         <PreviewCard />
