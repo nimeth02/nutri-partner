@@ -80,7 +80,7 @@ export default function LoginPage() {
               setMode(m);
               setError("");
             }}
-            className={`rounded-full border px-4 py-2.5 text-sm font-extrabold ${
+            className={`min-h-11 rounded-full border px-4 text-sm font-extrabold ${
               mode === m
                 ? "border-yellow-deep bg-yellow text-yellow-ink"
                 : "border-line bg-surface text-heading"

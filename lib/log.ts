@@ -1,4 +1,4 @@
-import type { Food } from "./foods";
+import { portionGrams, type Food } from "./foods";
 import { addNutrients, type Nutrients } from "./nutrients";
 
 export const slots = [
@@ -28,16 +28,42 @@ export type Entry = {
 
 export const entryColumns = "id, eaten_on, meal, name, portion, qty, kcal, nutrients";
 
-/** Values to insert when `qty` portions of `food` are eaten. */
-export function newEntry(food: Food, qty: number, meal: SlotId, day: string) {
+/** What an amount eaten counts: the food's own portions, or a weight. */
+export type Unit = "portion" | "g" | "mg";
+
+const perGram = { g: 1, mg: 1000 };
+
+/** Units `food` can be logged in. A weight needs the portion text to say what
+ *  one portion weighs; without that only portions can be counted. */
+export function unitsFor(food: Food | null): Unit[] {
+  return food && portionGrams(food.portion) ? ["portion", "g", "mg"] : ["portion"];
+}
+
+/** One portion of `food` written in `unit`: 1, or the portion's weight. */
+export function onePortion(food: Food | null, unit: Unit): number {
+  if (unit === "portion" || !food) return 1;
+  const weight = (portionGrams(food.portion) ?? 0) * perGram[unit];
+  return Math.round(weight * 1000) / 1000;
+}
+
+/** Values to insert when `amount` of `food` is eaten, counted in `unit`. */
+export function newEntry(
+  food: Food,
+  amount: number,
+  unit: Unit,
+  meal: SlotId,
+  day: string,
+) {
+  const portions = amount / onePortion(food, unit);
   return {
     eaten_on: day,
     meal,
     name: food.name,
-    portion: food.portion,
-    qty,
-    kcal: Math.round(food.kcal * qty),
-    nutrients: addNutrients({}, food.nutrients, qty),
+    // A weighed amount is logged as one portion of that weight: "1 × 150 g".
+    portion: unit === "portion" ? food.portion : `${amount} ${unit}`,
+    qty: unit === "portion" ? amount : 1,
+    kcal: Math.round(food.kcal * portions),
+    nutrients: addNutrients({}, food.nutrients, portions),
   };
 }
 

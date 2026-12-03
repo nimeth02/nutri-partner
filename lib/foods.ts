@@ -29,7 +29,7 @@ export type Food = {
 export type NewFood = Omit<Food, "id" | "builtIn">;
 
 /** Row of the `foods` table. The built-in list is seeded by
- *  supabase/migrations/0002_builtin_foods.sql. */
+ *  supabase/migrations/0002_builtin_foods.sql and 0003_more_builtin_foods.sql. */
 export type FoodRow = NewFood & { id: number; user_id: string | null };
 
 export const foodFromRow = (row: FoodRow): Food => ({
@@ -42,4 +42,18 @@ export const foodFromRow = (row: FoodRow): Food => ({
   notes: row.notes,
   builtIn: row.user_id === null,
 });
+
+/**
+ * Weight of one portion in grams, read from the portion text: "1 medium
+ * (100 g)" gives 100. Millilitres count as grams. Returns null when the text
+ * holds no weight, so the food cannot be compared by weight.
+ */
+export function portionGrams(portion: string): number | null {
+  const match = /(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b/i.exec(portion);
+  if (!match) return null;
+  const amount = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  const grams = unit === "kg" || unit === "l" ? amount * 1000 : amount;
+  return grams > 0 ? grams : null;
+}
 

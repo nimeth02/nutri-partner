@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { AddFoodForm } from "@/components/add-food-form";
 import { useAuth } from "@/components/auth-store";
 import { useFoods } from "@/components/food-store";
 import { NutrientPanel } from "@/components/nutrient-panel";
 import { useProfile } from "@/components/profile-store";
+import type { Food } from "@/lib/foods";
 import {
   entryColumns,
   isoDay,
@@ -14,6 +16,7 @@ import {
   slots,
   type Entry,
   type SlotId,
+  type Unit,
 } from "@/lib/log";
 import { addNutrients, type Nutrients } from "@/lib/nutrients";
 import { createClient } from "@/utils/supabase/client";
@@ -28,7 +31,7 @@ const dayLabel = new Intl.DateTimeFormat("en-GB", {
 
 export default function TodayPage() {
   const { userId } = useAuth();
-  const { foods } = useFoods();
+  const { foods, loading: foodsLoading } = useFoods();
   const goal = useProfile().profile.kcalGoal;
   // The day shown is fixed when the page opens, in the device time zone.
   const [now] = useState(() => new Date());
@@ -37,8 +40,6 @@ export default function TodayPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [active, setActive] = useState<SlotId>("breakfast");
-  const [foodId, setFoodId] = useState("");
-  const [qty, setQty] = useState("1");
 
   // Load everything logged today from the log_entries table.
   useEffect(() => {
@@ -70,21 +71,17 @@ export default function TodayPage() {
     {},
   );
 
-  async function addEntry(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const food = foods.find((f) => String(f.id) === foodId);
-    const amount = Number(qty);
-    if (!food || !Number.isFinite(amount) || amount <= 0) return;
+  /** Logs the food in the selected meal. Resolves to true when saved. */
+  async function addEntry(food: Food, amount: number, unit: Unit) {
     const { data, error } = await createClient()
       .from("log_entries")
-      .insert(newEntry(food, amount, active, day))
+      .insert(newEntry(food, amount, unit, active, day))
       .select(entryColumns)
       .single();
     setError(error?.message ?? "");
-    if (error) return;
+    if (error) return false;
     setLog((prev) => [...prev, data as Entry]);
-    setFoodId("");
-    setQty("1");
+    return true;
   }
 
   async function removeEntry(id: number) {
@@ -214,7 +211,7 @@ export default function TodayPage() {
                 <button
                   onClick={() => removeEntry(entry.id)}
                   aria-label={`Remove ${entry.name}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-soft hover:text-red"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-soft hover:text-red"
                 >
                   <Trash2 className="h-5 w-5" />
                 </button>
@@ -232,47 +229,7 @@ export default function TodayPage() {
           </p>
         )}
 
-        <form
-          onSubmit={addEntry}
-          className="grid gap-3 border-t border-line p-4 sm:grid-cols-[1fr_8rem_auto] sm:items-end"
-        >
-          <label className="block min-w-0">
-            <span className="text-xs font-bold text-muted">Food</span>
-            <select
-              value={foodId}
-              onChange={(e) => setFoodId(e.target.value)}
-              required
-              className="mt-1 w-full rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-base text-heading focus:border-green focus:outline-none"
-            >
-              <option value="">Choose a saved meal</option>
-              {foods.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name} · {f.portion} · {f.kcal} kcal
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="text-xs font-bold text-muted">Portions</span>
-            <input
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-              type="number"
-              inputMode="decimal"
-              min="0.25"
-              step="0.25"
-              required
-              className="mt-1 w-full rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-base text-heading placeholder:text-muted focus:border-green focus:outline-none"
-            />
-          </label>
-          <button
-            type="submit"
-            className="squish mb-1 flex items-center justify-center gap-1.5 rounded-full bg-green px-5 py-2.5 font-extrabold text-on-fill"
-          >
-            <Plus className="h-5 w-5" strokeWidth={3} />
-            Add
-          </button>
-        </form>
+        <AddFoodForm foods={foods} loading={foodsLoading} onAdd={addEntry} />
         <p className="border-t border-line px-4 py-3 text-xs text-muted">
           Food not in the list? Add it on the{" "}
           <Link href="/meals" className="font-bold text-heading underline">
