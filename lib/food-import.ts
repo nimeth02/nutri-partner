@@ -1,5 +1,5 @@
 import { categories, type CategoryId, type NewFood } from "./foods";
-import { nutrients, type Nutrients } from "./nutrients";
+import { nutrientGroups, nutrients, type Nutrients } from "./nutrients";
 
 export type ImportResult = { foods: NewFood[]; errors: string[] };
 
@@ -89,30 +89,68 @@ export function parseFoodsJson(input: string): ImportResult {
   return { foods, errors };
 }
 
-const exampleNutrients = nutrients
-  .map((n) => `      "${n.id}": 0`)
-  .join(",\n");
+// The type below is built from the app's own lists, so the categories and
+// nutrient keys shown to the AI always match what the import accepts.
+const categoryValues = categories.map((c) => `    | "${c.id}"`).join("\n");
+
+const nutrientKeys = nutrientGroups
+  .flatMap((group) => [
+    `    // ${group.label}`,
+    ...nutrients
+      .filter((n) => n.group === group.id)
+      .map((n) => `    ${n.id}?: number; // ${n.unit}`),
+  ])
+  .join("\n");
+
+/** The JSON the import accepts, written as a type any AI can follow. */
+const foodJsonType = `type Food = {
+  name: string; // required, 1 to 120 characters
+  category: // required, exactly one of:
+${categoryValues};
+  portion: string; // required, 1 to 80 characters
+  kcal: number; // required, calories per portion, above 0
+  nutrients: { // per portion, leave out any that are unknown
+${nutrientKeys}
+  };
+  notes?: string; // short detail, up to 500 characters
+};
+
+type Reply = Food[];`;
+
+// Typed as NewFood so a renamed category or nutrient fails the build here.
+const exampleFood: NewFood = {
+  name: "Banana",
+  category: "fruit",
+  portion: "1 medium (118 g)",
+  kcal: 105,
+  nutrients: {
+    carbs: 27,
+    protein: 1.3,
+    fat: 0.4,
+    fiber: 3.1,
+    sugar: 14.4,
+    vitB6: 0.4,
+    vitC: 10.3,
+    magnesium: 32,
+    potassium: 422,
+  },
+  notes: "Raw, peeled",
+};
 
 /** Prompt to give an AI assistant so its answer can be imported directly. */
 export const importPrompt = `Give nutrition facts for these foods: <LIST YOUR FOODS HERE>
 
-Reply with only a JSON array in this exact format, one object per food:
+Reply with only JSON that matches the Reply type below: an array with one object per food.
 
-[
-  {
-    "name": "Food name",
-    "category": "fruit",
-    "portion": "1 medium (100 g)",
-    "kcal": 0,
-    "nutrients": {
-${exampleNutrients}
-    },
-    "notes": "Short detail, or empty"
-  }
-]
+${foodJsonType}
+
+Example reply:
+
+${JSON.stringify([exampleFood], null, 2)}
 
 Rules:
+- Reply with the JSON only, no other text.
 - All amounts are for one portion as written in "portion".
-- "category" must be one of: ${categories.map((c) => c.id).join(", ")}.
-- Units: ${nutrients.map((n) => `${n.id} in ${n.unit}`).join(", ")}.
-- Use numbers only, no units in values. Leave out a nutrient if unknown.`;
+- "category" must be exactly one of the listed values. Use "other" if none fits.
+- Nutrient values are plain numbers in the unit shown next to each key. Do not write units in the values.
+- Leave out a nutrient if its amount is unknown.`;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Copy, Plus, Search, Trash2, Upload } from "lucide-react";
 import { useFoods } from "@/components/food-store";
+import { NutrientRanking } from "@/components/nutrient-ranking";
 import { importPrompt, parseFoodsJson } from "@/lib/food-import";
 import { categories, type CategoryId, type Food } from "@/lib/foods";
 import {
@@ -355,12 +356,14 @@ export default function MealsPage() {
 
             <details className="rounded-xl border border-line-strong">
               <summary className="cursor-pointer px-3 py-2.5 text-sm font-extrabold text-heading">
-                Format and AI prompt
+                JSON type and AI prompt
               </summary>
               <div className="border-t border-line-strong p-3">
                 <p className="text-sm text-body">
-                  Give this prompt to an AI assistant with your food names,
-                  then paste its reply above.
+                  Copy this prompt, put your food names in the first line and
+                  send it to any AI assistant. Then paste its reply above. It
+                  holds the full JSON type with every allowed category and
+                  nutrient.
                 </p>
                 <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-sunk p-3 text-xs text-heading">
                   {importPrompt}
@@ -428,6 +431,9 @@ export default function MealsPage() {
               },
             )}
           </div>
+
+          {/* Which of the shown meals hold the most vitamins and minerals */}
+          {shown.length > 0 && <NutrientRanking foods={shown} />}
 
           {shown.length === 0 ? (
             <p className="card mt-4 p-4 text-muted">
