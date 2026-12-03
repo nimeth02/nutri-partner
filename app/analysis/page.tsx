@@ -221,7 +221,7 @@ export default function AnalysisPage() {
               ))}
 
               <div className="absolute inset-0 flex">
-                {days.map((d) => (
+                {days.map((d, i) => (
                   <button
                     key={d.date}
                     type="button"
@@ -232,8 +232,16 @@ export default function AnalysisPage() {
                       className="w-6 max-w-[60%] rounded-t bg-chart-protein group-hover:brightness-110"
                       style={{ height: pct(d.kcal, yMax) }}
                     />
+                    {/* Labels of the outer bars open inwards, so none
+                        runs past the edge of a phone screen. */}
                     <span
-                      className={`${tip} left-1/2 -translate-x-1/2`}
+                      className={`${tip} ${
+                        i < 2
+                          ? "left-0"
+                          : i >= span - 2
+                            ? "right-0"
+                            : "left-1/2 -translate-x-1/2"
+                      }`}
                       style={{ bottom: `calc(${pct(d.kcal, yMax)} + 6px)` }}
                     >
                       {d.date} · {d.kcal.toLocaleString()} kcal
@@ -268,7 +276,7 @@ export default function AnalysisPage() {
           </h2>
           <p className="text-xs text-muted">Daily average, share of calories</p>
 
-          <div className="mt-5 flex h-7 gap-0.5">
+          <div className="relative mt-5 flex h-7 gap-0.5">
             {macroKcal.map((m) => {
               const share =
                 macroTotal === 0 ? 0 : Math.round((m.kcal / macroTotal) * 100);
@@ -278,7 +286,7 @@ export default function AnalysisPage() {
                   type="button"
                   aria-label={`${m.name}: ${m.grams} g, ${m.kcal} kcal, ${share}% of calories`}
                   style={{ flexGrow: m.kcal }}
-                  className={`group relative basis-0 rounded pl-2 text-left text-xs font-extrabold leading-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-heading ${m.fill} ${m.ink}`}
+                  className={`group basis-0 rounded pl-2 text-left text-xs font-extrabold leading-7 focus:outline-none focus-visible:ring-2 focus-visible:ring-heading ${m.fill} ${m.ink}`}
                 >
                   {share}%
                   <span className={`${tip} bottom-9 left-0 font-bold`}>

@@ -33,8 +33,8 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5">
-      <Link href="/" className="flex items-center gap-2">
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 md:py-5">
+      <Link href="/" className="flex min-h-11 items-center gap-2">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green text-on-fill shadow-[0_3px_0_var(--green-deep)]">
           <Leaf className="h-5 w-5" strokeWidth={2.5} />
         </span>
@@ -72,14 +72,14 @@ export function SiteHeader() {
           type="button"
           onClick={signOut}
           title={email ?? undefined}
-          className="rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-extrabold text-heading"
+          className="min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-extrabold text-heading"
         >
           Sign out
         </button>
       ) : (
         <Link
           href="/login"
-          className="squish rounded-full bg-yellow px-4 py-2 text-sm font-extrabold text-yellow-ink [--slab:var(--yellow-deep)]"
+          className="squish flex min-h-11 items-center rounded-full bg-yellow px-4 text-sm font-extrabold text-yellow-ink [--slab:var(--yellow-deep)]"
         >
           Sign in
         </Link>
@@ -95,7 +95,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/90 backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md md:hidden"
     >
       <ul className="mx-auto flex max-w-md pb-[env(safe-area-inset-bottom)]">
         {tabs.map(({ href, label, icon: Icon }) => {

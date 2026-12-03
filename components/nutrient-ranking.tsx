@@ -66,7 +66,7 @@ export function NutrientRanking({ foods }: Readonly<{ foods: Food[] }>) {
           <select
             value={by}
             onChange={(e) => setBy(e.target.value as RankBy)}
-            className="rounded-xl border border-line-strong bg-canvas px-3 py-2 text-sm font-bold text-heading focus:border-green focus:outline-none"
+            className="min-h-11 rounded-xl border border-line-strong bg-canvas px-3 text-base font-bold text-heading focus:border-green focus:outline-none"
           >
             <optgroup label="Overall">
               {overall.map((g) => (
@@ -144,7 +144,7 @@ export function NutrientRanking({ foods }: Readonly<{ foods: Food[] }>) {
               type="button"
               aria-expanded={showAll}
               onClick={() => setShowAll(!showAll)}
-              className="rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-extrabold text-heading"
+              className="min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm font-extrabold text-heading"
             >
               {showAll ? `Show top ${shortList}` : `Show all ${rows.length}`}
             </button>

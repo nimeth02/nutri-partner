@@ -249,7 +249,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => change({ kcalGoal: String(suggested) })}
-                  className="rounded-full border border-green-soft-line bg-surface px-4 py-2 text-sm font-extrabold text-heading"
+                  className="min-h-11 rounded-full border border-green-soft-line bg-surface px-4 text-sm font-extrabold text-heading"
                 >
                   Use this
                 </button>
@@ -281,7 +281,7 @@ export default function ProfilePage() {
                   targets: targetText(defaultTargets),
                 })
               }
-              className="flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-extrabold text-heading"
+              className="flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-extrabold text-heading"
             >
               <RotateCcw className="h-4 w-4" strokeWidth={2.5} />
               Reset to defaults

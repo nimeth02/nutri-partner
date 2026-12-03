@@ -163,7 +163,7 @@ export function FoodPicker({
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sunk hover:text-heading"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sunk hover:text-heading"
             >
               <X className="h-5 w-5" />
             </button>

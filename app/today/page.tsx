@@ -211,7 +211,7 @@ export default function TodayPage() {
                 <button
                   onClick={() => removeEntry(entry.id)}
                   aria-label={`Remove ${entry.name}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-soft hover:text-red"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-soft hover:text-red"
                 >
                   <Trash2 className="h-5 w-5" />
                 </button>

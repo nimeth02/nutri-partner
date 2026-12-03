@@ -28,6 +28,14 @@ const emptyForm = {
 type TextKey = keyof typeof emptyForm;
 type NutrientInputs = Partial<Record<NutrientId, string>>;
 
+// On a phone the two forms stay closed behind these buttons, so the saved
+// meals come first. On a wide screen both forms are always shown.
+const panels = [
+  { id: "add", label: "Add a meal", icon: Plus },
+  { id: "import", label: "Import", icon: Upload },
+] as const;
+type PanelId = (typeof panels)[number]["id"];
+
 const field =
   "mt-1 w-full rounded-xl border border-line-strong bg-canvas px-3 py-2.5 text-base text-heading placeholder:text-muted focus:border-green focus:outline-none";
 const fieldLabel = "text-xs font-bold text-muted";
@@ -81,6 +89,7 @@ export default function MealsPage() {
   const [amounts, setAmounts] = useState<NutrientInputs>({});
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<CategoryId | "all">("all");
+  const [panel, setPanel] = useState<PanelId | null>(null);
 
   const set =
     (key: TextKey) =>
@@ -151,10 +160,37 @@ export default function MealsPage() {
         Meals
       </h1>
 
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:hidden">
+        {panels.map(({ id, label, icon: Icon }) => {
+          const open = panel === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-expanded={open}
+              aria-controls={`${id}-panel`}
+              onClick={() => setPanel(open ? null : id)}
+              className={`flex min-h-12 items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-extrabold ${
+                open
+                  ? "border-yellow-deep bg-yellow text-yellow-ink"
+                  : "border-line-strong bg-surface text-heading"
+              }`}
+            >
+              <Icon className="h-5 w-5" strokeWidth={2.5} />
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="mt-4 grid gap-5 lg:grid-cols-[22rem_1fr] lg:items-start">
-        <div className="grid gap-5">
+        <div className={`${panel ? "grid" : "hidden"} gap-5 lg:grid`}>
         {/* Add a meal */}
-        <section aria-labelledby="add-title" className="card">
+        <section
+          id="add-panel"
+          aria-labelledby="add-title"
+          className={`card ${panel === "add" ? "" : "hidden"} lg:block`}
+        >
           <h2
             id="add-title"
             className="border-b border-line p-4 font-display text-xl font-extrabold text-heading"
@@ -232,7 +268,7 @@ export default function MealsPage() {
               </div>
 
               <details className="mt-3 rounded-xl border border-line-strong">
-                <summary className="cursor-pointer px-3 py-2.5 text-sm font-extrabold text-heading">
+                <summary className="cursor-pointer px-3 py-3 text-sm font-extrabold text-heading">
                   Fiber, sugar, vitamins and minerals
                 </summary>
                 <div className="space-y-4 border-t border-line-strong p-3">
@@ -293,7 +329,11 @@ export default function MealsPage() {
         </section>
 
         {/* Import meals from JSON */}
-        <section aria-labelledby="import-title" className="card">
+        <section
+          id="import-panel"
+          aria-labelledby="import-title"
+          className={`card ${panel === "import" ? "" : "hidden"} lg:block`}
+        >
           <div className="border-b border-line p-4">
             <h2
               id="import-title"
@@ -320,7 +360,7 @@ export default function MealsPage() {
             </label>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 py-2.5 text-sm font-extrabold text-heading focus-within:border-green">
+              <label className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-extrabold text-heading focus-within:border-green">
                 <Upload className="h-4 w-4" strokeWidth={2.5} />
                 Choose file
                 <input
@@ -332,7 +372,7 @@ export default function MealsPage() {
               </label>
               <button
                 type="submit"
-                className="squish mb-1 flex items-center justify-center gap-1.5 rounded-full bg-green px-4 py-2.5 text-sm font-extrabold text-on-fill"
+                className="squish mb-1 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-green px-4 text-sm font-extrabold text-on-fill"
               >
                 <Plus className="h-5 w-5" strokeWidth={3} />
                 Import
@@ -355,7 +395,7 @@ export default function MealsPage() {
             </div>
 
             <details className="rounded-xl border border-line-strong">
-              <summary className="cursor-pointer px-3 py-2.5 text-sm font-extrabold text-heading">
+              <summary className="cursor-pointer px-3 py-3 text-sm font-extrabold text-heading">
                 JSON type and AI prompt
               </summary>
               <div className="border-t border-line-strong p-3">
@@ -371,7 +411,7 @@ export default function MealsPage() {
                 <button
                   type="button"
                   onClick={copyPrompt}
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 py-2.5 text-sm font-extrabold text-heading"
+                  className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-sm font-extrabold text-heading"
                 >
                   <Copy className="h-4 w-4" strokeWidth={2.5} />
                   {copied ? "Copied" : "Copy prompt"}
@@ -414,7 +454,7 @@ export default function MealsPage() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setFilter(c.id)}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-extrabold ${
+                    className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-extrabold ${
                       selected
                         ? "border-yellow-deep bg-yellow text-yellow-ink"
                         : "border-line bg-surface text-heading"
@@ -446,7 +486,7 @@ export default function MealsPage() {
                     : "No meals match."}
             </p>
           ) : (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {shown.map((m) => {
                 const category = categories.find((c) => c.id === m.category)!;
                 return (
@@ -474,7 +514,7 @@ export default function MealsPage() {
                             setSaveError((await removeFood(m.id)) ?? "")
                           }
                           aria-label={`Remove ${m.name}`}
-                          className="-mr-2 -mt-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-soft hover:text-red"
+                          className="-mr-2.5 -mt-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-soft hover:text-red"
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>
@@ -506,11 +546,11 @@ export default function MealsPage() {
                     </dl>
 
                     {otherNutrients.some((n) => m.nutrients[n.id]) && (
-                      <details className="mt-3 border-t border-line pt-3">
-                        <summary className="cursor-pointer text-sm font-extrabold text-heading">
+                      <details className="-mb-3 mt-3 border-t border-line">
+                        <summary className="cursor-pointer py-3 text-sm font-extrabold text-heading">
                           All nutrients
                         </summary>
-                        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 pb-3 text-sm">
                           {otherNutrients
                             .filter((n) => m.nutrients[n.id])
                             .map((n) => (
